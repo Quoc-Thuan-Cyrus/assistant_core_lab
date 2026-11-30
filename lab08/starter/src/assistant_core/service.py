@@ -39,21 +39,20 @@ class AssistantService:
 
     def handle(self, msg: Message) -> Response:
         start = time.perf_counter()
-        if not msg.text.strip():
-            resp = Response(
-                answer="Please enter a question so I can help you.",
-                intent=Intent.UNKNOWN,
-            )
-        elif looks_like_injection(msg.text):  # Lab 8: refuse attempts to change the rules
+        if looks_like_injection(msg.text):  # Lab 8: refuse attempts to change the rules
             resp = Response(answer=INJECTION_REPLY, intent=Intent.UNKNOWN, path="abstain")
-        elif msg.text.count("?") >= 2:
-            resp = Response(
-                answer="Please ask one question at a time so I can give you an accurate answer.",
-                intent=Intent.UNKNOWN,
-            )
         else:
             intent = route(msg.text, self.offices.names)
             resp = self._dispatch(intent, msg.text)
+        log.info(
+            "handled",
+            extra={
+                "intent": resp.intent.value,
+                "degraded": resp.degraded,
+                "session": msg.session_id,
+                "latency_ms": round((time.perf_counter() - start) * 1000, 1),
+            },
+        )
         return resp
 
     def _dispatch(self, intent: Intent, text: str) -> Response:

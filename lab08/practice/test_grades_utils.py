@@ -1,4 +1,5 @@
 """Happy-path tests — they all pass, yet the module has three bugs. Add your regression tests below."""
+
 from grades_utils import add_grade, average, letter, top_n
 
 
@@ -17,18 +18,20 @@ def test_add_grade_happy():
 def test_letter():
     assert [letter(x) for x in (9, 7.5, 6, 4.5, 2)] == ["A", "B", "C", "D", "F"]
 
+
+# ---- your regression tests (one per bug report) -----------------------------
 def test_bug1_average_empty():
     assert average([]) == 0.0
 
-def test_bug2_top_n_returns_exact_count():
-    scores = {"An": 8.0, "Binh": 9.5, "Chi": 7.0, "Dung": 8.5}
-    assert len(top_n(scores, 3)) == 3
 
-def test_bug3_add_grade_does_not_share_default_book():
-    book_a = add_grade("An", 9.0)
-    book_b = add_grade("Binh", 8.0)
-    assert "An" not in book_b
-# ---- your regression tests (one per bug report) -----------------------------
-# def test_bug1_average_empty(): ...
-# def test_bug2_top_n_returns_n(): ...
-# def test_bug3_add_grade_new_book_each_time(): ...
+def test_bug2_top_n_returns_n():
+    scores = {"An": 9, "Binh": 7, "Chi": 8, "Dung": 6}
+    assert len(top_n(scores, 3)) == 3
+    assert top_n(scores, 1) == ["An"]
+
+
+def test_bug3_add_grade_new_book_each_time():
+    a = add_grade("An", 8.0)
+    b = add_grade("Binh", 6.0)
+    assert a == {"An": [8.0]}
+    assert b == {"Binh": [6.0]}
