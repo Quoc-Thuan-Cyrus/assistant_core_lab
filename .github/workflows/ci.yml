@@ -31,7 +31,9 @@ jobs:
       - name: Evaluation (offline stub model)
         run: python eval/compare_paths.py
       - name: Lab 9 self-check
-        run: python scripts/check_lab9.py
+        run: |
+          pip install pyyaml
+          python scripts/check_lab9.py
 
   docker:
     needs: test
